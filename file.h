@@ -1,0 +1,7 @@
+
+#ifndef FILE_H
+#define FILE_H
+#include "queue.h"
+int writeQueue(Queue *q, char *filename, char *mode);
+int readFile(char *filename);
+#endif

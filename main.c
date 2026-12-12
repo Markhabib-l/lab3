@@ -2,13 +2,27 @@
 #include <stdlib.h>
 #include <locale.h>
 #include <windows.h>
+#include <string.h>
 #include "queue.h"
 #include "func.h"
 #include "sort.h"
+#include "file.h"
 
-int main(void){
+int main(int argc, char *argv[]){
     SetConsoleCP(CP_UTF8);
     SetConsoleOutputCP(CP_UTF8);
+     if(argc == 3 && strcmp(argv[1], "--file") == 0){
+        if(readFile(argv[2]) == 1){
+            printf("Ошибка чтения файла!\n");
+            return 1;
+        }
+        return 0;
+    }
+
+    if(argc != 1){
+        printf("Некорректные аргументы!\n");
+        return 1;
+    }
     printf("Добро пожаловать!\n");
     Queue queue;
     Queue queue1;
@@ -31,9 +45,21 @@ int main(void){
             break;
         }
     }
+    if(writeQueue(&queue, "result.txt", "w") == 1){
+        printf("Произошла ошибка во время записи очереди в файл\n");
+        freeQueue(&queue);
+        freeQueue(&queue1);
+        return 1;
+    }
     printf("Исходная очередь: ");
     printQueue(&queue);
     SortDirectSelection(&queue);
+    if(writeQueue(&queue, "result.txt", "a") == 1){
+        printf("Произошла ошибка во время записи очереди в файл\n");
+        freeQueue(&queue);
+        freeQueue(&queue1);
+        return  1;
+    }
     printf("Сортировка прямым выбором: ");
     printQueue(&queue);
     if(SortHoara(&queue1) == 1){
