@@ -4,6 +4,7 @@
 #include <windows.h>
 #include "queue.h"
 #include "func.h"
+#include "sort.h"
 
 int main(void){
     SetConsoleCP(CP_UTF8);
@@ -26,6 +27,8 @@ int main(void){
         break;
         }
     }
+    printQueue(&queue);
+    SortDirectSelection(&queue);
     printQueue(&queue);
     freeQueue(&queue);
     return 0;

@@ -1,7 +1,7 @@
-lab3.exe: main.o queue.o func.o
-	gcc main.o queue.o func.o -o lab3.exe
+lab3.exe: main.o queue.o func.o sort.o
+	gcc main.o queue.o func.o sort.o -o lab3.exe
 
-main.o: main.c queue.h func.h
+main.o: main.c queue.h func.h sort.h
 	gcc -c main.c -o main.o
 
 queue.o: queue.c queue.h
@@ -9,3 +9,6 @@ queue.o: queue.c queue.h
 
 func.o: func.c func.h
 	gcc -c func.c -o func.o
+
+sort.o: sort.c sort.h queue.h
+	gcc -c sort.c -o sort.o
