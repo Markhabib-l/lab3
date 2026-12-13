@@ -7,6 +7,7 @@
 #include "func.h"
 #include "sort.h"
 #include "file.h"
+#include <time.h>
 
 int main(int argc, char *argv[]){
     SetConsoleCP(CP_UTF8);
@@ -54,6 +55,10 @@ int main(int argc, char *argv[]){
                 return 0;
             }
         }
+        if(queue.head == NULL){
+            printf("Необходимо ввести хотя бы одно число!\n");
+            continue;
+        }
         if(writeQueue(&queue, "result.txt", "w") == 1){
             printf("Произошла ошибка во время записи очереди в файл\n");
             freeQueue(&queue);
@@ -62,7 +67,9 @@ int main(int argc, char *argv[]){
         }
         printf("Исходная очередь: ");
         printQueue(&queue);
+        clock_t start = clock();
         SortDirectSelection(&queue);
+        clock_t end = clock();
         if(writeQueue(&queue, "result.txt", "a") == 1){
             printf("Произошла ошибка во время записи очереди в файл\n");
             freeQueue(&queue);
@@ -71,14 +78,20 @@ int main(int argc, char *argv[]){
         }
         printf("Сортировка прямым выбором: ");
         printQueue(&queue);
+        double timeSelection = (double)(end - start) / CLOCKS_PER_SEC;
+        printf("Время сортировки прямым выбором: %.6f сек \n", timeSelection);
+        clock_t start1 = clock();
         if(SortHoara(&queue1) == 1){
             printf("Ошибка выделения памяти!\n");
             freeQueue(&queue);
             freeQueue(&queue1);
             return 1;
         }
+        clock_t end1 = clock();
         printf("Сортировка Хоара: ");
         printQueue(&queue1);
+        double timeHoara = (double)(end1 - start1) / CLOCKS_PER_SEC;
+        printf("Время сортировки методом Хоара: %.6f сек \n", timeHoara);
         freeQueue(&queue);
         freeQueue(&queue1);
         while(1){
