@@ -1,4 +1,4 @@
-#include <stdlib.h>
+#include <stdio.h>
 #include "sort.h"
 #include "queue.h"
 
@@ -20,62 +20,71 @@ void SortDirectSelection(Queue *q){
     }
 }
 
-int SortHoara(Queue *q){
-    int n = 0;
-    Node *current = q->head;
+void appendNode(Node **head, Node **tail, Node *node){
+    node->next = NULL;
+    if (*head == NULL){
+        *head = node;
+    }else{
+        (*tail)->next = node;
+    }
+    *tail = node;
+}
+
+Node *quickSortList(Node *head, Node **tail){
+    if(head == NULL){
+        *tail = NULL;
+        return NULL;
+    }
+    if (head->next == NULL){
+        *tail = head;
+        return head;
+    }
+    int pivot = head->data;
+    Node *lessHead = NULL;
+    Node *lessTail = NULL;
+    Node *equalHead = NULL;
+    Node *equalTail = NULL;
+    Node *greaterHead = NULL;
+    Node *greaterTail = NULL;
+    Node *current = head;
     while(current != NULL){
-        n += 1;
-        current = current->next;
+        Node *next = current->next;
+        if(current->data < pivot){
+            appendNode(&lessHead, &lessTail, current);
+        }
+        else if(current->data == pivot){
+            appendNode(&equalHead, &equalTail, current);
+        }
+        else{
+            appendNode(&greaterHead, &greaterTail, current);
+        }
+        current = next;
     }
-    if(n <= 1){
-        return 0;
+    lessHead = quickSortList(lessHead, &lessTail);
+    greaterHead = quickSortList(greaterHead, &greaterTail);
+    Node *resultHead;
+    Node *resultTail;
+    if(lessHead != NULL){
+        resultHead = lessHead;
+        resultTail = lessTail;
+        resultTail->next = equalHead;
+    }else{
+        resultHead = equalHead;
     }
-    int *array = malloc(n * sizeof(int));
-    if(array == NULL){
+    resultTail = equalTail;
+    if (greaterHead != NULL){
+        resultTail->next = greaterHead;
+        resultTail = greaterTail;
+    }
+    resultTail->next = NULL;
+    *tail = resultTail;
+    return resultHead;
+}
+
+int SortHoara(Queue *q){
+    if(q == NULL){
         return 1;
     }
-    current = q->head;
-    for(int i = 0; i < n; i++){
-        *(array + i) = current->data;
-        current = current->next;
-    }
-    quickSort(array, 0 , n - 1);
-    current = q->head;
-    for(int i = 0; i < n; i++){
-        current->data = *(array + i);
-        current = current->next;
-    }
-    free(array);
-    return 0;    
-}
-
-int partition(int *array, int left, int right){
-    int pivot = array[left + (right - left) / 2];
-    int i = left;
-    int j = right;
-    while(1){
-        while(array[i] < pivot){
-            i++;
-        }
-        while (array[j]>pivot){
-            j--;
-        }
-        if(i>=j){
-            return j;
-        }
-            int temp = array[i];
-            array[i] = array[j];
-            array[j] = temp;
-        i++;
-        j--;
-    }
-}
-
-void quickSort(int *array, int left, int right){
-    if(left >= right){
-        return;
-    }
-    int border = partition(array, left, right);
-    quickSort(array, left, border);
-    quickSort(array, border + 1, right);
+    q->head = quickSortList(q->head, &q->tail);
+    return 0;
 }

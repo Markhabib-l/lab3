@@ -26,16 +26,27 @@ int writeQueue(Queue *q, char *filename, char *mode){
     return 0;
 }
 
-int readFile(char *filename){
+int readFile(char *filename, Queue *q, Queue *q1){
+    if(q == NULL || q1 == NULL){
+        return 1;
+    }
     FILE *file = fopen(filename, "r");
     if(file == NULL){
         return 1;
     }
-    char buffer[100];
-    while(fgets(buffer, sizeof(buffer), file) != NULL){
-        printf("%s", buffer);
+    int number;
+    int status;
+    while((status = fscanf(file, "%d", &number)) == 1){
+        if(addQueue(q, number) == 1){
+            fclose(file);
+            return 1;
+        }
+        if(addQueue(q1, number) == 1){
+            fclose(file);
+            return 1;
+        }
     }
-    if (ferror(file)){
+    if(status != EOF || ferror(file)){
         fclose(file);
         return 1;
     }
@@ -43,4 +54,5 @@ int readFile(char *filename){
         return 1;
     }
     return 0;
+    
 }
