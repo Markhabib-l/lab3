@@ -15,4 +15,5 @@ int deQueue(Queue *q);
 int printQueue(Queue *q);
 void nullQueue(Queue *q);
 int freeQueue(Queue *q);
+int moveFront(Queue *from, Queue *to);
 #endif

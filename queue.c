@@ -67,3 +67,22 @@ int freeQueue(Queue *q){
     return 0;
 }
 
+int moveFront(Queue *from, Queue *to){
+    if(from->head == NULL){
+        return 1;
+    }
+    Node *temp = from->head;
+    from->head = from->head->next;
+    if(from->head == NULL){
+        from->tail = NULL;
+    }
+    temp->next = NULL;
+    if(to->head == NULL){
+        to->tail = temp;
+        to->head = temp;
+    }else{
+        to->tail->next = temp;
+        to->tail = temp;
+    }
+    return 0;
+}

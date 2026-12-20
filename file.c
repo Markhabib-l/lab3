@@ -56,3 +56,22 @@ int readFile(char *filename, Queue *q, Queue *q1){
     return 0;
     
 }
+
+int showFile(char *filename){
+    FILE *file = fopen(filename, "r");
+    if(file == NULL){
+        return 1;
+    }
+    int c;
+    while((c = fgetc(file)) != EOF){
+        if(putchar(c) == EOF){
+            fclose(file);
+            return 1;
+        }
+    }
+    int error = ferror(file);
+    if(fclose(file) != 0 || error != 0){
+        return 1;
+    }
+    return 0;
+}

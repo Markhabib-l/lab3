@@ -1,3 +1,7 @@
+.PHONY: all clean install uninstall
+
+all: lab3.exe
+
 lab3.exe: main.o queue.o func.o sort.o file.o
 	gcc main.o queue.o func.o sort.o file.o -o lab3.exe
 
@@ -15,3 +19,13 @@ sort.o: sort.c sort.h queue.h
 
 file.o: file.c file.h queue.h
 	gcc -c file.c -o file.o
+
+clean:
+	del /Q main.o queue.o func.o sort.o file.o lab3.exe
+
+install: lab3.exe
+	if not exist bin mkdir bin
+	copy /Y lab3.exe bin\lab3.exe
+
+uninstall:
+	if exist bin\lab3.exe del /Q bin\lab3.exe

@@ -2,89 +2,99 @@
 #include "sort.h"
 #include "queue.h"
 
-void SortDirectSelection(Queue *q){
-    Node *current = q->head;
-    while(current != NULL){
-        Node *best = current;
-        Node *search = current->next;
-        while(search != NULL){
-            if(search->data < best->data){
-                best = search;
+int SortDirectSelection(Queue *q){
+    if(q->head == NULL){
+        return 1;
+    }
+    Queue temp;
+    nullQueue(&temp);
+    int sorted = 0;
+    while(1){
+        for(int i = 0; i < sorted; i++){
+            moveFront(q, &temp);
+        }
+        if(q->head == NULL){
+            while(temp.head != NULL){
+                moveFront(&temp, q);
             }
-            search = search->next;
+            return 0;
         }
-    int temp = best->data;
-    best->data = current->data;
-    current->data = temp;
-    current = current->next;
+        int min = q->head->data;
+        while(q->head != NULL){
+            if(q->head->data < min){
+                min = q->head->data;
+            }
+            moveFront(q, &temp);
+        }
+        for(int i = 0; i < sorted; i++){
+            moveFront(&temp, q);
+        }
+        while(temp.head->data != min){
+            moveFront(&temp, &temp);
+        }
+        while(temp.head != NULL){
+            moveFront(&temp, q);
+        }
+        sorted++;
     }
 }
 
-void appendNode(Node **head, Node **tail, Node *node){
-    node->next = NULL;
-    if (*head == NULL){
-        *head = node;
-    }else{
-        (*tail)->next = node;
+int partition(Queue *q, Queue *temp, Node *stop){
+    if(q->head == NULL){
+        return 1;
     }
-    *tail = node;
+    Node *pivot = q->head;
+    int pivotValue = q->head->data;
+    moveFront(q, q);
+    while(q->head != pivot && q->head != stop){
+        if(q->head->data >= pivotValue){
+            moveFront(q, q);
+        }else{
+            moveFront(q, temp);
+        }
+    }
+    while(q->head != pivot){
+        moveFront(q, q);
+    }
+    if(temp->head != NULL){
+    Node *first = temp->head;
+    while(temp->head != NULL){
+        moveFront(temp, q);
+    }
+    while(q->head != first){
+        moveFront(q, q);
+    }
+    }
+    return 0;
 }
 
-Node *quickSortList(Node *head, Node **tail){
-    if(head == NULL){
-        *tail = NULL;
-        return NULL;
+int quickSort(Queue *q, Queue *temp, Node *stop){
+    if(q->head == NULL || q->head == stop){
+        return 0;
     }
-    if (head->next == NULL){
-        *tail = head;
-        return head;
+    Node *pivot = q->head;
+    partition(q, temp, stop);
+    quickSort(q, temp, pivot);
+    Node *first = q->head;
+    while(q->head != pivot){
+        moveFront(q, q);
     }
-    int pivot = head->data;
-    Node *lessHead = NULL;
-    Node *lessTail = NULL;
-    Node *equalHead = NULL;
-    Node *equalTail = NULL;
-    Node *greaterHead = NULL;
-    Node *greaterTail = NULL;
-    Node *current = head;
-    while(current != NULL){
-        Node *next = current->next;
-        if(current->data < pivot){
-            appendNode(&lessHead, &lessTail, current);
-        }
-        else if(current->data == pivot){
-            appendNode(&equalHead, &equalTail, current);
-        }
-        else{
-            appendNode(&greaterHead, &greaterTail, current);
-        }
-        current = next;
+    moveFront(q, q);
+    if(stop == NULL){
+        stop = first;
     }
-    lessHead = quickSortList(lessHead, &lessTail);
-    greaterHead = quickSortList(greaterHead, &greaterTail);
-    Node *resultHead;
-    Node *resultTail;
-    if(lessHead != NULL){
-        resultHead = lessHead;
-        resultTail = lessTail;
-        resultTail->next = equalHead;
-    }else{
-        resultHead = equalHead;
+    quickSort(q, temp, stop);
+    while(q->head != first){
+        moveFront(q, q);
     }
-    resultTail = equalTail;
-    if (greaterHead != NULL){
-        resultTail->next = greaterHead;
-        resultTail = greaterTail;
-    }
-    resultTail->next = NULL;
-    *tail = resultTail;
-    return resultHead;
+    return 0;
 }
 
 int SortHoara(Queue *q){
     if(q == NULL){
         return 1;
     }
-    q->head = quickSortList(q->head, &q->tail);
-    return 0;
+    Queue temp;
+    nullQueue(&temp);
+    return quickSort(q, &temp, NULL);
 }

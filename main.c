@@ -14,12 +14,16 @@ int main(int argc, char *argv[]){
     SetConsoleCP(CP_UTF8);
     SetConsoleOutputCP(CP_UTF8);
     int fileMode = 0;
-    if(argc == 3 &&
-       (strcmp(argv[1], "--file") == 0 ||
-        strcmp(argv[1], "--input") == 0)){
-        fileMode = 1;
+    if(argc == 3 && strcmp(argv[1], "--file") == 0){
+        if(showFile(argv[2]) != 0){
+            printf("Ошибка вывода файла!\n");
+            return 1;
+        }
+        return 0;
     }
-    else if(argc != 1){
+    if(argc == 3 && strcmp(argv[1], "--input") == 0){
+        fileMode = 1;
+    }else if(argc != 1){
         printf("Некорректные аргументы!\n");
         return 1;
     }
