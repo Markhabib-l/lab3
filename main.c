@@ -14,19 +14,25 @@ int main(int argc, char *argv[]){
     SetConsoleCP(CP_UTF8);
     SetConsoleOutputCP(CP_UTF8);
     int fileMode = 0;
-    if(argc == 3 && strcmp(argv[1], "--file") == 0){
-        if(showFile(argv[2]) != 0){
-            printf("Ошибка вывода файла!\n");
-            return 1;
-        }
+    if(argc == 2 && strcmp(argv[1], "--help") == 0){
+        printHelp();
         return 0;
     }
-    if(argc == 3 && strcmp(argv[1], "--input") == 0){
-        fileMode = 1;
-    }else if(argc != 1){
-        printf("Некорректные аргументы!\n");
-        return 1;
+    if(argc == 3 && strcmp(argv[1], "--file") == 0){
+        if(showFile(argv[2]) != 0){
+            printf("Ошибка открытия или чтения файла!\n");
+            printHelp();
+            return 1;
     }
+    return 0;
+    }
+if(argc == 3 && strcmp(argv[1], "--input") == 0){
+    fileMode = 1;
+}else if(argc != 1){
+    printf("Некорректные аргументы!\n");
+    printHelp();
+    return 1;
+}
     printf("Добро пожаловать!\n");
     while(1){
         Queue queue;

@@ -36,3 +36,11 @@ int inputINT(int *number) {
         return 1;
     }
 }
+
+void printHelp(void){
+    printf("Использование программы:\n");
+    printf("lab3.exe - ручной ввод чисел\n");
+    printf("lab3.exe --file result.txt - просмотр результата\n");
+    printf("lab3.exe --input test1000.txt - сортировка из файла\n");
+    printf("lab3.exe --help - справка\n");
+}
