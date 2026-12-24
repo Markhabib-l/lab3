@@ -1,5 +1,6 @@
 #ifndef QUEUE_H
 #define QUEUE_H
+#include <stdio.h>
 typedef struct Node{
     int data;
     struct Node *next;
@@ -16,4 +17,5 @@ int printQueue(Queue *q);
 void nullQueue(Queue *q);
 int freeQueue(Queue *q);
 int moveFront(Queue *from, Queue *to);
+int printQueueToFile(Queue *q, FILE *file);
 #endif

@@ -4,17 +4,16 @@
 #include <stdio.h>
 
 int writeQueue(Queue *q, char *filename, char *mode){
+    if(q == NULL || filename == NULL || mode == NULL){
+        return 1;
+    }
     FILE *file = fopen(filename, mode);
     if(file == NULL){
         return 1;
     }
-    Node *current = q->head;
-    while(current!= NULL){
-        if(fprintf(file, "%d ", current->data) < 0){
-            fclose(file);
-            return 1;
-        }
-        current = current->next;
+    if(printQueueToFile(q, file) == 1){
+        fclose(file);
+        return 1;
     }
     if(fprintf(file, "\n") < 0){
         fclose(file);
@@ -26,12 +25,15 @@ int writeQueue(Queue *q, char *filename, char *mode){
     return 0;
 }
 
-int readFile(char *filename, Queue *q, Queue *q1){
+int readFile(char *filename, Queue *q, Queue *q1, Queue *q2){
     if(q == NULL || q1 == NULL){
         return 1;
     }
     FILE *file = fopen(filename, "r");
     if(file == NULL){
+        return 1;
+    }
+    if(q == NULL || q1 == NULL || q2 == NULL){
         return 1;
     }
     int number;
@@ -42,6 +44,10 @@ int readFile(char *filename, Queue *q, Queue *q1){
             return 1;
         }
         if(addQueue(q1, number) == 1){
+            fclose(file);
+            return 1;
+        }
+        if(addQueue(q2, number) == 1){
             fclose(file);
             return 1;
         }

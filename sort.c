@@ -98,3 +98,53 @@ int SortHoara(Queue *q){
     nullQueue(&temp);
     return quickSort(q, &temp, NULL);
 }
+
+int splitQueue(Queue *q, Queue *less, Queue *greater){
+    if(q->head == NULL){
+        return 1;
+    }
+    int pivot_data = q->head->data;
+    Node *pivot = q->head;
+    moveFront(q, q);
+    while(q->head != pivot){
+        if(q->head->data < pivot_data){
+            moveFront(q, less);
+        }
+        else if(q->head->data == pivot_data){
+            moveFront(q, q);
+        }
+        else{
+            moveFront(q, greater);
+        }
+    }
+    return 0;
+}
+
+int SortHoaraFast(Queue *q){
+    if(q == NULL){
+        return 1;
+    }
+    if(q->head == q->tail){
+        return 0;
+    }
+    Queue less;
+    Queue greater;
+    nullQueue(&less);
+    nullQueue(&greater);
+
+    splitQueue(q, &less, &greater);
+
+    SortHoaraFast(&less);
+    SortHoaraFast(&greater);
+
+    while(q->head != NULL){
+        moveFront(q, &less);
+    }
+    while(less.head != NULL){
+        moveFront(&less, q);
+    }
+    while(greater.head != NULL){
+        moveFront(&greater, q);
+    }
+    return 0;
+}

@@ -10,40 +10,51 @@
 #include "file.h"
 #include <time.h>
 
+void printHelp(void){
+    printf("Использование программы:\n");
+    printf("lab3.exe - ручной ввод чисел\n");
+    printf("lab3.exe --file result.txt - просмотр результата\n");
+    printf("lab3.exe --input test1000.txt - сортировка из файла\n");
+    printf("lab3.exe --help - справка\n");
+}
+
 int main(int argc, char *argv[]){
-    SetConsoleCP(CP_UTF8);
-    SetConsoleOutputCP(CP_UTF8);
-    int fileMode = 0;
     if(argc == 2 && strcmp(argv[1], "--help") == 0){
         printHelp();
         return 0;
     }
+
+    SetConsoleCP(CP_UTF8);
+    SetConsoleOutputCP(CP_UTF8);
+    int fileMode = 0;
     if(argc == 3 && strcmp(argv[1], "--file") == 0){
         if(showFile(argv[2]) != 0){
-            printf("Ошибка открытия или чтения файла!\n");
-            printHelp();
+            printf("Ошибка вывода файла!\n");
             return 1;
+        }
+        return 0;
     }
-    return 0;
+    if(argc == 3 && strcmp(argv[1], "--input") == 0){
+        fileMode = 1;
+    }else if(argc != 1){
+        printf("Некорректные аргументы!\n");
+        printHelp();
+        return 1;
     }
-if(argc == 3 && strcmp(argv[1], "--input") == 0){
-    fileMode = 1;
-}else if(argc != 1){
-    printf("Некорректные аргументы!\n");
-    printHelp();
-    return 1;
-}
     printf("Добро пожаловать!\n");
     while(1){
         Queue queue;
         Queue queue1;
+        Queue queue2;
         nullQueue(&queue);
         nullQueue(&queue1);
+        nullQueue(&queue2);
         if(fileMode == 1){
-            if(readFile(argv[2], &queue, &queue1) == 1){
+            if(readFile(argv[2], &queue, &queue1, &queue2) == 1){
                 printf("Ошибка чтения файла или выделения памяти!\n");
                 freeQueue(&queue);
                 freeQueue(&queue1);
+                freeQueue(&queue2);
                 return 1;
             }
         }
@@ -54,12 +65,14 @@ if(argc == 3 && strcmp(argv[1], "--input") == 0){
                 int status = inputINT(&new_number);
                 if(status == 1){
                     if(addQueue(&queue, new_number) == 1 ||
-                       addQueue(&queue1, new_number) == 1){
-                        printf("Ошибка выделения памяти!\n");
-                        freeQueue(&queue);
-                        freeQueue(&queue1);
-                        return 1;
-                    }
+                        addQueue(&queue1, new_number) == 1 ||
+                        addQueue(&queue2, new_number) == 1){
+                            printf("Ошибка выделения памяти!\n");
+                            freeQueue(&queue);
+                            freeQueue(&queue1);
+                            freeQueue(&queue2);
+                            return 1;
+}
                 }
                 if(status == 0){
                     break;
@@ -67,6 +80,7 @@ if(argc == 3 && strcmp(argv[1], "--input") == 0){
                 if(status == -1){
                     freeQueue(&queue);
                     freeQueue(&queue1);
+                    freeQueue(&queue2);
                     if(ferror(stdin)){
                         return 1;
                     }
@@ -78,6 +92,7 @@ if(argc == 3 && strcmp(argv[1], "--input") == 0){
             printf("Необходимо ввести хотя бы одно число!\n");
             freeQueue(&queue);
             freeQueue(&queue1);
+            freeQueue(&queue2);
             if(fileMode == 1){
                 return 1;
             }
@@ -87,6 +102,7 @@ if(argc == 3 && strcmp(argv[1], "--input") == 0){
             printf("Произошла ошибка во время записи очереди в файл\n");
             freeQueue(&queue);
             freeQueue(&queue1);
+            freeQueue(&queue2);
             return 1;
         }
         printf("Исходная очередь: ");
@@ -98,6 +114,7 @@ if(argc == 3 && strcmp(argv[1], "--input") == 0){
             printf("Произошла ошибка во время записи очереди в файл\n");
             freeQueue(&queue);
             freeQueue(&queue1);
+            freeQueue(&queue2);
             return 1;
         }
         printf("Сортировка прямым выбором: ");
@@ -109,6 +126,7 @@ if(argc == 3 && strcmp(argv[1], "--input") == 0){
             printf("Ошибка сортировки!\n");
             freeQueue(&queue);
             freeQueue(&queue1);
+            freeQueue(&queue2);
             return 1;
         }
         clock_t end1 = clock();
@@ -116,8 +134,22 @@ if(argc == 3 && strcmp(argv[1], "--input") == 0){
         printQueue(&queue1);
         double timeHoara = (double)(end1 - start1) / CLOCKS_PER_SEC;
         printf("Время сортировки методом Хоара: %.6f сек\n", timeHoara);
+        clock_t start2 = clock();
+        if(SortHoaraFast(&queue2) == 1){
+            printf("Ошибка сортировки!\n");
+            freeQueue(&queue);
+            freeQueue(&queue1);
+            freeQueue(&queue2);
+            return 1;
+        }
+        clock_t end2 = clock();
+        printf("Сортировка Хоара с тремя очередями: ");
+        printQueue(&queue2);
+        double timeHoaraFast = (double)(end2 - start2) / CLOCKS_PER_SEC;
+        printf("Время сортировки Хоара с тремя очередями: %.6f сек\n", timeHoaraFast);
         freeQueue(&queue);
         freeQueue(&queue1);
+        freeQueue(&queue2);
         if(fileMode == 1){
             return 0;
         }

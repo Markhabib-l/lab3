@@ -86,3 +86,23 @@ int moveFront(Queue *from, Queue *to){
     }
     return 0;
 }
+
+int printQueueToFile(Queue *q, FILE *file){
+    if(q == NULL || file == NULL){
+        return 1;
+    }
+    if(q->head == NULL){
+        return 0;
+    }
+    Node *first = q->head;
+    int error = 0;
+    do{
+        if(error == 0){
+            if(fprintf(file, "%d ", q->head->data) < 0){
+                error = 1;
+            }
+        }
+        moveFront(q, q);
+    }while(q->head != first);
+    return error;
+}
