@@ -10,6 +10,8 @@ int SortDirectSelection(Queue *q){
     nullQueue(&temp);
     int sorted = 0;
     while(1){
+
+        
         for(int i = 0; i < sorted; i++){
             moveFront(q, &temp);
         }
