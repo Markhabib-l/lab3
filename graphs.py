@@ -1,72 +1,313 @@
 from pathlib import Path
 import matplotlib.pyplot as plt
+import numpy as np
+from scipy.optimize import curve_fit
 
 out = Path(__file__).resolve().parent
-n = [1000, 2000, 5000, 10000, 20000, 30000, 50000]
-selection = [0.009, 0.042, 0.280, 1.779, 8.522, 19.703, 54.103]
-hoare = [0.009, 0.041, 0.272, 2.105, 10.910, 25.124, 69.721]
-fast = [0.001, 0.000, 0.001, 0.002, 0.005, 0.009, 0.018]
-x = [v / 1000 for v in n]
-ms = [v * 1000 for v in fast]
 
-plt.rcParams.update({
-    'font.size': 11,
-    'text.color': '#193451',
-    'axes.spines.top': False,
-    'axes.spines.right': False,
-    'axes.edgecolor': '#a1afbf',
-    'axes.axisbelow': True
-})
+# Экспериментальные данные
+n = np.array([1000, 2000, 5000, 10000, 20000, 30000, 50000])
 
-def draw(ax, series, title, unit):
-    for values, name, color, marker in series:
-        ax.plot(x, values, marker=marker, color=color,
-                label=name, lw=2.4)
-        ax.annotate(f'{values[-1]:g}', (x[-1], values[-1]),
-                    xytext=(8, -4),
-                    textcoords='offset points',
-                    color=color, weight='bold')
+selection = np.array([
+    0.009, 0.042, 0.280, 1.779, 8.522, 19.703, 54.103
+])
 
-    ax.set_title(title, loc='left', weight='bold', pad=12)
-    ax.set_ylabel('Время, ' + unit)
-    ax.set_xlim(0, 56)
-    ax.set_ylim(-0.025 * ax.get_ylim()[1],
-                ax.get_ylim()[1] * 1.06)
-    ax.set_xticks([0, 5, 10, 20, 30, 40, 50])
-    ax.grid(axis='y', color='#dbe4ed')
+hoare = np.array([
+    0.009, 0.041, 0.272, 2.105, 10.910, 25.124, 69.721
+])
 
-    if len(series) > 1:
-        ax.legend(loc='upper left', frameon=False)
+fast = np.array([
+    0.001, 0.000, 0.001, 0.002, 0.005, 0.009, 0.018
+])
 
-    if unit == 'мс':
-        ax.annotate('2 000 элементов · 0 мс по таймеру',
-                    (2, 0), xytext=(6, 8),
-                    arrowprops=dict(arrowstyle='->',
-                                    color='#73869b'),
-                    fontsize=10)
 
-a = (selection, 'Прямой выбор', '#255aba', 'o')
-b = (hoare, 'Хоар с двумя очередями', '#c24b20', 's')
-c = (ms, 'Хоар с тремя очередями', '#008473', 'D')
+# Квадратичная зависимость
+def quadratic(n, a):
+    return a * n**2
 
-fig, axes = plt.subplots(2, 1, figsize=(10, 8),
-                         layout='constrained')
 
-draw(axes[0], [a, b],
-     'Прямой выбор и Хоар с двумя очередями', 'с')
+# Линейно-логарифмическая зависимость
+def nlogn(n, a):
+    return a * n * np.log2(n)
 
-draw(axes[1], [c],
-     'Хоар с тремя очередями при разбиении', 'мс')
 
-axes[1].set_xlabel('Число элементов, тыс.')
-fig.savefig(out / 'comparison.png', dpi=180)
+# Подбор коэффициентов через curve_fit
+params_selection, _ = curve_fit(
+    quadratic, n.astype(float), selection
+)
 
-for series, filename, unit in [
-    (a, 'selection', 'с'),
-    (b, 'hoare', 'с'),
-    (c, 'hoare_fast', 'мс')
-]:
-    fig, ax = plt.subplots(figsize=(10, 5), layout='constrained')
-    draw(ax, [series], series[1], unit)
-    ax.set_xlabel('Число элементов, тыс.')
-    fig.savefig(out / (filename + '.png'), dpi=180)
+params_hoare, _ = curve_fit(
+    quadratic, n.astype(float), hoare
+)
+
+params_fast, _ = curve_fit(
+    nlogn, n.astype(float), fast
+)
+
+a = params_selection[0]
+b = params_hoare[0]
+c = params_fast[0]
+
+print("Коэффициент прямого выбора:", a)
+print("Коэффициент Хоара с двумя очередями:", b)
+print("Коэффициент Хоара с тремя очередями:", c)
+
+
+# Создание 1000 точек для плавных графиков
+n_smooth = np.linspace(1000, 50000, 1000)
+
+
+# Общий график
+fig, axes = plt.subplots(2, 2, figsize=(16, 10))
+
+# Прямой выбор и Хоара с двумя очередями
+axes[0, 0].plot(
+    n, selection,
+    color="blue",
+    marker="o",
+    label="Прямой выбор"
+)
+
+axes[0, 0].plot(
+    n, hoare,
+    color="red",
+    marker="s",
+    label="Хоара с двумя очередями"
+)
+
+axes[0, 0].set_title("Экспериментальные данные")
+axes[0, 0].set_xlabel("Количество элементов")
+axes[0, 0].set_ylabel("Время, сек")
+axes[0, 0].grid(True)
+axes[0, 0].legend()
+
+
+# Аппроксимация квадратичных зависимостей
+axes[0, 1].scatter(
+    n, selection,
+    color="blue",
+    label="Прямой выбор"
+)
+
+axes[0, 1].scatter(
+    n, hoare,
+    color="red",
+    marker="s",
+    label="Хоара с двумя очередями"
+)
+
+axes[0, 1].plot(
+    n_smooth,
+    quadratic(n_smooth, a),
+    color="blue",
+    linestyle="--",
+    label="Прямой выбор O(n²)"
+)
+
+axes[0, 1].plot(
+    n_smooth,
+    quadratic(n_smooth, b),
+    color="red",
+    linestyle="--",
+    label="Хоара O(n²)"
+)
+
+axes[0, 1].set_title("Аппроксимация через curve_fit")
+axes[0, 1].set_xlabel("Количество элементов")
+axes[0, 1].set_ylabel("Время, сек")
+axes[0, 1].grid(True)
+axes[0, 1].legend()
+
+
+# Хоара с тремя очередями
+axes[1, 0].plot(
+    n, fast * 1000,
+    color="green",
+    marker="o",
+    label="Хоара с тремя очередями"
+)
+
+axes[1, 0].set_title("Экспериментальные данные")
+axes[1, 0].set_xlabel("Количество элементов")
+axes[1, 0].set_ylabel("Время, мс")
+axes[1, 0].grid(True)
+axes[1, 0].legend()
+
+
+# Аппроксимация Хоара с тремя очередями
+axes[1, 1].scatter(
+    n, fast * 1000,
+    color="green",
+    label="Экспериментальные точки"
+)
+
+axes[1, 1].plot(
+    n_smooth,
+    nlogn(n_smooth, c) * 1000,
+    color="green",
+    linestyle="--",
+    label="Хоара O(n log n)"
+)
+
+axes[1, 1].set_title("Аппроксимация через curve_fit")
+axes[1, 1].set_xlabel("Количество элементов")
+axes[1, 1].set_ylabel("Время, мс")
+axes[1, 1].grid(True)
+axes[1, 1].legend()
+
+plt.tight_layout()
+plt.savefig(out / "comparison.png", dpi=300)
+plt.close()
+
+
+# Отдельный график прямого выбора
+plt.figure(figsize=(10, 6))
+
+plt.plot(
+    n, selection,
+    color="blue",
+    marker="o",
+    label="Экспериментальные данные"
+)
+
+plt.plot(
+    n_smooth,
+    quadratic(n_smooth, a),
+    color="red",
+    linestyle="--",
+    label="Аппроксимация O(n²)"
+)
+
+plt.title("Сортировка прямым выбором")
+plt.xlabel("Количество элементов")
+plt.ylabel("Время, сек")
+plt.grid(True)
+plt.legend()
+plt.tight_layout()
+plt.savefig(out / "selection.png", dpi=300)
+plt.close()
+
+
+# Отдельный график Хоара с двумя очередями
+plt.figure(figsize=(10, 6))
+
+plt.plot(
+    n, hoare,
+    color="red",
+    marker="o",
+    label="Экспериментальные данные"
+)
+
+plt.plot(
+    n_smooth,
+    quadratic(n_smooth, b),
+    color="blue",
+    linestyle="--",
+    label="Аппроксимация O(n²)"
+)
+
+plt.title("Сортировка Хоара с двумя очередями")
+plt.xlabel("Количество элементов")
+plt.ylabel("Время, сек")
+plt.grid(True)
+plt.legend()
+plt.tight_layout()
+plt.savefig(out / "hoare.png", dpi=300)
+plt.close()
+
+
+# Отдельный график Хоара с тремя очередями
+plt.figure(figsize=(10, 6))
+
+plt.plot(
+    n, fast * 1000,
+    color="green",
+    marker="o",
+    label="Экспериментальные данные"
+)
+
+plt.plot(
+    n_smooth,
+    nlogn(n_smooth, c) * 1000,
+    color="red",
+    linestyle="--",
+    label="Аппроксимация O(n log n)"
+)
+
+plt.title("Сортировка Хоара с тремя очередями")
+plt.xlabel("Количество элементов")
+plt.ylabel("Время, мс")
+plt.grid(True)
+plt.legend()
+plt.tight_layout()
+plt.savefig(out / "hoare_fast.png", dpi=300)
+plt.close()
+
+
+# Теоретическое сравнение алгоритмов
+# Условные коэффициенты для демонстрации пересечения
+n_theory = np.linspace(2, 128, 1000)
+
+selection_theory = n_theory**2 / 64
+hoare_theory = n_theory * np.log2(n_theory) / 6
+
+plt.figure(figsize=(12, 7))
+
+plt.plot(
+    n_theory,
+    selection_theory,
+    color="blue",
+    linewidth=2,
+    label="Прямой выбор O(n²)"
+)
+
+plt.plot(
+    n_theory,
+    hoare_theory,
+    color="green",
+    linewidth=2,
+    label="Хоара O(n log n)"
+)
+
+plt.scatter(
+    64, 64,
+    color="red",
+    s=70,
+    zorder=5,
+    label="Точка пересечения"
+)
+
+plt.axvline(
+    x=64,
+    color="gray",
+    linestyle="--"
+)
+
+plt.fill_between(
+    n_theory,
+    selection_theory,
+    hoare_theory,
+    where=n_theory < 64,
+    color="blue",
+    alpha=0.15
+)
+
+plt.fill_between(
+    n_theory,
+    selection_theory,
+    hoare_theory,
+    where=n_theory >= 64,
+    color="green",
+    alpha=0.15
+)
+
+plt.title("Теоретическое сравнение алгоритмов")
+plt.xlabel("Количество элементов")
+plt.ylabel("Время, условные единицы")
+plt.grid(True)
+plt.legend()
+plt.tight_layout()
+plt.savefig(out / "theory.png", dpi=300)
+plt.close()
+
+print("Все графики успешно построены!")
